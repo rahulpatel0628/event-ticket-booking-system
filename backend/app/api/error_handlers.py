@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
-from app.core.exceptions import EmailAlreadyRegisteredError
+from app.core.exceptions import EmailAlreadyRegisteredError, InvalidCredentialsError
 
 
 def register_exception_handlers(app: FastAPI) -> None:
@@ -12,4 +12,14 @@ def register_exception_handlers(app: FastAPI) -> None:
         return JSONResponse(
             status_code=status.HTTP_409_CONFLICT,
             content={"detail": "Email already registered"},
+        )
+
+    @app.exception_handler(InvalidCredentialsError)
+    async def handle_invalid_credentials(
+        request: Request, exc: InvalidCredentialsError
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            content={"detail": "Invalid email or password"},
+            headers={"WWW-Authenticate": "Bearer"},
         )
