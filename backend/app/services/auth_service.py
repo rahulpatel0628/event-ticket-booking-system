@@ -1,5 +1,5 @@
-from app.core.exceptions import EmailAlreadyRegisteredError
-from app.core.security import hash_password
+from app.core.exceptions import EmailAlreadyRegisteredError, InvalidCredentialsError
+from app.core.security import hash_password, verify_password
 from app.models.user import User
 from app.repositories.user_repository import UserRepository
 
@@ -17,3 +17,11 @@ class AuthService:
             email=email,
             password_hash=hash_password(password),
         )
+
+    def authenticate(self, email: str, password: str) -> User:
+        user = self._users.get_by_email(email)
+
+        if user is None or not verify_password(password, user.password_hash):
+            raise InvalidCredentialsError()
+
+        return user
