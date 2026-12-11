@@ -22,3 +22,5 @@ dist/
 .cursor/
 .DS_Store
 Thumbs.db
+
+COMMIT_MSG.txt
