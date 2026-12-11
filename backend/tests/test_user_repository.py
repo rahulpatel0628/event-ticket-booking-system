@@ -35,3 +35,23 @@ def test_get_by_email_returns_none_when_missing(db_session):
     repository = UserRepository(db_session)
 
     assert repository.get_by_email("nobody@example.com") is None
+
+
+def test_get_by_id_returns_existing_user(db_session):
+    repository = UserRepository(db_session)
+    created = repository.create(
+        name="Rahul Patel",
+        email="rahul@example.com",
+        password_hash="hashed-value",
+    )
+
+    found = repository.get_by_id(created.id)
+
+    assert found is not None
+    assert found.email == "rahul@example.com"
+
+
+def test_get_by_id_returns_none_when_missing(db_session):
+    repository = UserRepository(db_session)
+
+    assert repository.get_by_id(2_000_000_000) is None
