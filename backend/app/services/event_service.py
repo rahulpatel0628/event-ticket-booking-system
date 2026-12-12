@@ -11,6 +11,11 @@ from app.schemas.event import EventCreate, EventSearchFilters, EventUpdate
 from app.core.exceptions import EventHasBookingsError
 from app.repositories.booking_repository import BookingRepository
 
+from sqlalchemy.exc import IntegrityError
+
+def _is_code_conflict(exc: IntegrityError) -> bool:
+    return "event_code" in str(exc.orig)
+
 
 class EventService:
     def __init__(
@@ -25,15 +30,20 @@ class EventService:
         if self._events.get_by_code(data.event_code) is not None:
             raise EventCodeAlreadyExistsError(data.event_code)
 
-        return self._events.create(
-            event_code=data.event_code,
-            name=data.name,
-            venue=data.venue,
-            category=data.category,
-            event_datetime=data.event_datetime,
-            ticket_price=data.ticket_price,
-            available_seats=data.available_seats,
-        )
+        try:
+            return self._events.create(
+                event_code=data.event_code,
+                name=data.name,
+                venue=data.venue,
+                category=data.category,
+                event_datetime=data.event_datetime,
+                ticket_price=data.ticket_price,
+                available_seats=data.available_seats,
+            )
+        except IntegrityError as exc:
+            if _is_code_conflict(exc):
+                raise EventCodeAlreadyExistsError(data.event_code) from exc
+            raise
 
     def list_upcoming_events(self, now: datetime | None = None) -> list[Event]:
         if now is None:
@@ -62,7 +72,13 @@ class EventService:
         event.category = data.category
         event.event_datetime = data.event_datetime
         event.ticket_price = data.ticket_price
-        self._events.save(event)
+        try:
+            self._events.save(event)
+        except IntegrityError as exc:
+            if _is_code_conflict(exc):
+                raise EventCodeAlreadyExistsError(data.event_code) from exc
+            raise
+        
         return event
     
     def delete_event(self, event_id: int) -> None:
