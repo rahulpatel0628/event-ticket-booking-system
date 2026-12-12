@@ -12,6 +12,9 @@ from app.repositories.user_repository import UserRepository
 from app.services.auth_service import AuthService
 from app.core.exceptions import InvalidTokenError, PermissionDeniedError
 
+from app.repositories.event_repository import EventRepository
+from app.services.event_service import EventService
+
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
@@ -54,3 +57,6 @@ def require_admin(current_user: User = Depends(get_current_user)) -> User:
     if current_user.role != "admin":
         raise PermissionDeniedError("Admin privileges required")
     return current_user
+
+def get_event_service(db: Session = Depends(get_db)) -> EventService:
+    return EventService(EventRepository(db))

@@ -3,6 +3,7 @@ from fastapi.responses import JSONResponse
 
 from app.core.exceptions import (
     EmailAlreadyRegisteredError,
+    EventCodeAlreadyExistsError,
     InvalidCredentialsError,
     InvalidTokenError,
     PermissionDeniedError,
@@ -46,4 +47,13 @@ def register_exception_handlers(app: FastAPI) -> None:
         return JSONResponse(
             status_code=status.HTTP_403_FORBIDDEN,
             content={"detail": "Admin privileges required"},
+        )
+    
+    @app.exception_handler(EventCodeAlreadyExistsError)
+    async def handle_event_code_exists(
+        request: Request, exc: EventCodeAlreadyExistsError
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
+            content={"detail": "Event code already exists"},
         )
