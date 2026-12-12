@@ -4,10 +4,6 @@ import { api } from '../services/api'
 import { useAuth } from '../context/AuthContext'
 import HomePage from './HomePage'
 
-import { api } from './services/api'
-
-vi.mock('./services/api', () => ({ api: { get: vi.fn() } }))
-
 vi.mock('../services/api', () => ({ api: { get: vi.fn() } }))
 vi.mock('../context/AuthContext', () => ({ useAuth: vi.fn() }))
 
@@ -36,7 +32,7 @@ const EVENTS = [
 
 beforeEach(() => {
     vi.resetAllMocks()
-    api.get.mockResolvedValue([])
+    useAuth.mockReturnValue({ token: 'tok' })
   })
 
 describe('HomePage', () => {
