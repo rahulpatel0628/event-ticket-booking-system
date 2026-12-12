@@ -3,7 +3,7 @@ from datetime import datetime, timezone
 from app.core.exceptions import EventCodeAlreadyExistsError
 from app.models.event import Event
 from app.repositories.event_repository import EventRepository
-from app.schemas.event import EventCreate
+from app.schemas.event import EventCreate, EventSearchFilters
 
 
 class EventService:
@@ -28,3 +28,10 @@ class EventService:
         if now is None:
             now = datetime.now(timezone.utc)
         return self._events.list_upcoming(now)
+
+    def search_events(
+        self, filters: EventSearchFilters, now: datetime | None = None
+    ) -> list[Event]:
+        if now is None:
+            now = datetime.now(timezone.utc)
+        return self._events.search(filters, now)

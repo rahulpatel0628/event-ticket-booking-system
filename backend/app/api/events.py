@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, status
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import (
@@ -8,7 +10,7 @@ from app.api.dependencies import (
     require_admin,
 )
 from app.models.user import User
-from app.schemas.event import EventCreate, EventResponse
+from app.schemas.event import EventCreate, EventResponse, EventSearchFilters
 from app.services.event_service import EventService
 
 router = APIRouter(prefix="/api/events", tags=["events"])
@@ -36,4 +38,14 @@ def list_events(
     service: EventService = Depends(get_event_service),
 ):
     events = service.list_upcoming_events()
+    return [EventResponse.model_validate(event) for event in events]
+
+
+@router.get("/search", response_model=list[EventResponse])
+def search_events(
+    filters: Annotated[EventSearchFilters, Query()],
+    _user: User = Depends(get_current_user),
+    service: EventService = Depends(get_event_service),
+):
+    events = service.search_events(filters)
     return [EventResponse.model_validate(event) for event in events]
