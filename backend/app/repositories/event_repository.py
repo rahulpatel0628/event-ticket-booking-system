@@ -82,3 +82,7 @@ class EventRepository:
     def save(self, event: Event) -> Event:
         self._session.flush()
         return event
+    
+    def delete(self, event: Event) -> None:
+        self._session.delete(event)
+        self._session.flush()

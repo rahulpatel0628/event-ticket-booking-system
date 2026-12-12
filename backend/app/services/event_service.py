@@ -56,3 +56,10 @@ class EventService:
         event.ticket_price = data.ticket_price
         self._events.save(event)
         return event
+    
+    def delete_event(self, event_id: int) -> None:
+        event = self._events.get_by_id(event_id)
+        if event is None:
+            raise EventNotFoundError(event_id)
+
+        self._events.delete(event)
