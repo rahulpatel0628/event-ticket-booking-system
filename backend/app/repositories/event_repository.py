@@ -1,10 +1,15 @@
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models.event import Event
+from app.schemas.event import EventSearchFilters
+
+
+def _escape_like(term: str) -> str:
+    return term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
 
 
 class EventRepository:
@@ -47,4 +52,29 @@ class EventRepository:
             .where(Event.event_datetime > now)
             .order_by(Event.event_datetime)
         )
+        return list(self._session.scalars(statement))
+
+    def search(self, filters: EventSearchFilters, now: datetime) -> list[Event]:
+        statement = select(Event).where(Event.event_datetime > now)
+
+        if filters.name is not None:
+            pattern = f"%{_escape_like(filters.name)}%"
+            statement = statement.where(Event.name.ilike(pattern, escape="\\"))
+        if filters.venue is not None:
+            pattern = f"%{_escape_like(filters.venue)}%"
+            statement = statement.where(Event.venue.ilike(pattern, escape="\\"))
+        if filters.category is not None:
+            statement = statement.where(
+                func.lower(Event.category) == filters.category.lower()
+            )
+        if filters.date_from is not None:
+            statement = statement.where(Event.event_datetime >= filters.date_from)
+        if filters.date_to is not None:
+            statement = statement.where(Event.event_datetime <= filters.date_to)
+        if filters.min_price is not None:
+            statement = statement.where(Event.ticket_price >= filters.min_price)
+        if filters.max_price is not None:
+            statement = statement.where(Event.ticket_price <= filters.max_price)
+
+        statement = statement.order_by(Event.event_datetime)
         return list(self._session.scalars(statement))
