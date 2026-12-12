@@ -28,6 +28,14 @@ class EventCreate(BaseModel):
     ticket_price: Decimal = Field(ge=0, max_digits=10, decimal_places=2)
     available_seats: int = Field(ge=0)
 
+class EventUpdate(BaseModel):
+    event_code: EventCode
+    name: EventName
+    venue: Venue
+    category: Category
+    event_datetime: AwareDatetime
+    ticket_price: Decimal = Field(ge=0, max_digits=10, decimal_places=2)
+
 
 class EventResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)

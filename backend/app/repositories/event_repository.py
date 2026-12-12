@@ -78,3 +78,7 @@ class EventRepository:
 
         statement = statement.order_by(Event.event_datetime)
         return list(self._session.scalars(statement))
+    
+    def save(self, event: Event) -> Event:
+        self._session.flush()
+        return event

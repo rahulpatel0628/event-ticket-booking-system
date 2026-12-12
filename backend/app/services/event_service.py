@@ -5,6 +5,9 @@ from app.models.event import Event
 from app.repositories.event_repository import EventRepository
 from app.schemas.event import EventCreate, EventSearchFilters
 
+from app.core.exceptions import EventCodeAlreadyExistsError, EventNotFoundError
+from app.schemas.event import EventCreate, EventSearchFilters, EventUpdate
+
 
 class EventService:
     def __init__(self, event_repository: EventRepository) -> None:
@@ -35,3 +38,21 @@ class EventService:
         if now is None:
             now = datetime.now(timezone.utc)
         return self._events.search(filters, now)
+    
+    def update_event(self, event_id: int, data: EventUpdate) -> Event:
+        event = self._events.get_by_id(event_id)
+        if event is None:
+            raise EventNotFoundError(event_id)
+
+        existing = self._events.get_by_code(data.event_code)
+        if existing is not None and existing.id != event.id:
+            raise EventCodeAlreadyExistsError(data.event_code)
+
+        event.event_code = data.event_code
+        event.name = data.name
+        event.venue = data.venue
+        event.category = data.category
+        event.event_datetime = data.event_datetime
+        event.ticket_price = data.ticket_price
+        self._events.save(event)
+        return event

@@ -16,3 +16,6 @@ class PermissionDeniedError(Exception):
 
 class EventCodeAlreadyExistsError(Exception):
     """Raised when creating or updating an event with a code already in use."""
+
+class EventNotFoundError(Exception):
+    """Raised when an event id does not exist."""
