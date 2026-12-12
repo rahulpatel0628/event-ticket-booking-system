@@ -1,19 +1,26 @@
 import { useEffect, useState } from 'react'
 import EventCard from '../components/EventCard'
+import SearchFilters from '../components/SearchFilters'
 import { useAuth } from '../context/AuthContext'
 import { api } from '../services/api'
 
 export default function HomePage() {
   const { token } = useAuth()
+  const [filters, setFilters] = useState({})
   const [state, setState] = useState({ status: 'loading', events: [], error: '' })
   const [attempt, setAttempt] = useState(0)
+
+  const filtering = Object.keys(filters).length > 0
 
   useEffect(() => {
     let active = true
     setState((current) => ({ ...current, status: 'loading' }))
 
-    api
-      .get('/api/events', { token })
+    const request = filtering
+      ? api.get('/api/events/search', { token, params: filters })
+      : api.get('/api/events', { token })
+
+    request
       .then((events) => {
         if (active) setState({ status: 'ready', events, error: '' })
       })
@@ -24,11 +31,13 @@ export default function HomePage() {
     return () => {
       active = false
     }
-  }, [token, attempt])
+  }, [token, filters, filtering, attempt])
 
   return (
     <main className="mx-auto max-w-5xl p-6">
       <h1 className="mb-6 text-2xl font-semibold">Upcoming events</h1>
+
+      <SearchFilters onSearch={setFilters} />
 
       {state.status === 'loading' && (
         <p role="status" className="text-slate-500">
@@ -50,7 +59,9 @@ export default function HomePage() {
       )}
 
       {state.status === 'ready' && state.events.length === 0 && (
-        <p className="text-slate-500">No upcoming events</p>
+        <p className="text-slate-500">
+          {filtering ? 'No events match your filters' : 'No upcoming events'}
+        </p>
       )}
 
       {state.status === 'ready' && state.events.length > 0 && (
