@@ -73,3 +73,24 @@ def auth_headers(client, register_user, password):
         return {"Authorization": f"Bearer {login.json()['access_token']}"}
 
     return _headers
+
+@pytest.fixture
+def unique_code() -> str:
+    return f"EVT-{uuid.uuid4().hex[:10].upper()}"
+
+
+@pytest.fixture
+def admin_headers(auth_headers) -> dict:
+    from sqlalchemy import update
+
+    from app.db.session import SessionLocal
+    from app.models.user import User
+
+    email = f"admin-{uuid.uuid4().hex[:8]}@example.com"
+    headers = auth_headers(email)
+
+    with SessionLocal() as session:
+        session.execute(update(User).where(User.email == email).values(role="admin"))
+        session.commit()
+
+    return headers
