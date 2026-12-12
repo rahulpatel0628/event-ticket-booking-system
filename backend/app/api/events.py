@@ -10,7 +10,12 @@ from app.api.dependencies import (
     require_admin,
 )
 from app.models.user import User
-from app.schemas.event import EventCreate, EventResponse, EventSearchFilters
+from app.schemas.event import (
+    EventCreate,
+    EventResponse,
+    EventSearchFilters,
+    EventUpdate,
+)
 from app.services.event_service import EventService
 
 router = APIRouter(prefix="/api/events", tags=["events"])
@@ -49,3 +54,16 @@ def search_events(
 ):
     events = service.search_events(filters)
     return [EventResponse.model_validate(event) for event in events]
+
+
+@router.put("/{event_id}", response_model=EventResponse)
+def update_event(
+    event_id: int,
+    data: EventUpdate,
+    _admin: User = Depends(require_admin),
+    service: EventService = Depends(get_event_service),
+    db: Session = Depends(get_db),
+):
+    event = service.update_event(event_id, data)
+    db.commit()
+    return EventResponse.model_validate(event)

@@ -3,6 +3,7 @@ from fastapi.responses import JSONResponse
 
 from app.core.exceptions import (
     EmailAlreadyRegisteredError,
+    EventNotFoundError,
     EventCodeAlreadyExistsError,
     InvalidCredentialsError,
     InvalidTokenError,
@@ -56,4 +57,13 @@ def register_exception_handlers(app: FastAPI) -> None:
         return JSONResponse(
             status_code=status.HTTP_409_CONFLICT,
             content={"detail": "Event code already exists"},
+        )
+        
+    @app.exception_handler(EventNotFoundError)
+    async def handle_event_not_found(
+        request: Request, exc: EventNotFoundError
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_404_NOT_FOUND,
+            content={"detail": "Event not found"},
         )
