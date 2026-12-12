@@ -75,3 +75,6 @@ class EventSearchFilters(BaseModel):
         ):
             raise ValueError("min_price must not be greater than max_price")
         return self
+
+class AddSeatsRequest(BaseModel):
+    seats: int = Field(ge=1, le=100_000)

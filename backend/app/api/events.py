@@ -11,6 +11,7 @@ from app.api.dependencies import (
 )
 from app.models.user import User
 from app.schemas.event import (
+    AddSeatsRequest,
     EventCreate,
     EventResponse,
     EventSearchFilters,
@@ -78,3 +79,15 @@ def delete_event(
     service.delete_event(event_id)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+@router.post("/{event_id}/add-seats", response_model=EventResponse)
+def add_seats(
+    event_id: int,
+    data: AddSeatsRequest,
+    _admin: User = Depends(require_admin),
+    service: EventService = Depends(get_event_service),
+    db: Session = Depends(get_db),
+):
+    event = service.add_seats(event_id, data.seats)
+    db.commit()
+    return EventResponse.model_validate(event)

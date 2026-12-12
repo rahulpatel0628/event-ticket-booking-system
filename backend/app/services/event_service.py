@@ -63,3 +63,9 @@ class EventService:
             raise EventNotFoundError(event_id)
 
         self._events.delete(event)
+    
+    def add_seats(self, event_id: int, seats: int) -> Event:
+        event = self._events.add_seats(event_id, seats)
+        if event is None:
+            raise EventNotFoundError(event_id)
+        return event
