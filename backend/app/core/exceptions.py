@@ -19,3 +19,14 @@ class EventCodeAlreadyExistsError(Exception):
 
 class EventNotFoundError(Exception):
     """Raised when an event id does not exist."""
+
+class InvalidTicketCountError(Exception):
+    """Raised when the ticket quantity is not a whole number of at least 1."""
+
+
+class EventAlreadyStartedError(Exception):
+    """Raised when booking an event that has already started."""
+
+
+class InsufficientSeatsError(Exception):
+    """Raised when an event does not have enough available seats."""

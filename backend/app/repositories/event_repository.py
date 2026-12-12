@@ -96,3 +96,13 @@ class EventRepository:
             .execution_options(populate_existing=True)
         )
         return self._session.scalars(statement).first()
+        
+    def reserve_seats(self, event_id: int, count: int) -> Event | None:
+        statement = (
+            update(Event)
+            .where(Event.id == event_id, Event.available_seats >= count)
+            .values(available_seats=Event.available_seats - count)
+            .returning(Event)
+            .execution_options(populate_existing=True)
+        )
+        return self._session.scalars(statement).first()
