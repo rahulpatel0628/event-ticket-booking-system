@@ -95,3 +95,9 @@ class EventService:
         if event is None:
             raise EventNotFoundError(event_id)
         return event
+        
+    def get_event(self, event_id: int) -> Event:
+        event = self._events.get_by_id(event_id)
+        if event is None:
+            raise EventNotFoundError(event_id)
+        return event

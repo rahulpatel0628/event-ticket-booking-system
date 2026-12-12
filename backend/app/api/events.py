@@ -111,3 +111,11 @@ def book_tickets(
     booking = service.book_tickets(current_user.id, event_id, data.tickets)
     db.commit()
     return BookingResponse.model_validate(booking)
+    
+@router.get("/{event_id}", response_model=EventResponse)
+def get_event(
+    event_id: int,
+    _user: User = Depends(get_current_user),
+    service: EventService = Depends(get_event_service),
+):
+    return EventResponse.model_validate(service.get_event(event_id))
