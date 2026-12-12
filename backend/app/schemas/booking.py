@@ -18,3 +18,17 @@ class BookingResponse(BaseModel):
     total_price: Decimal
     status: str
     booking_datetime: datetime
+
+class EventSummary(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    event_code: str
+    name: str
+    venue: str
+    category: str
+    event_datetime: datetime
+
+
+class BookingDetailResponse(BookingResponse):
+    event: EventSummary

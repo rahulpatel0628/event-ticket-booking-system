@@ -52,3 +52,6 @@ class BookingService:
             unit_price_at_booking=unit_price,
             total_price=(unit_price * tickets).quantize(CENTS),
         )
+    
+    def list_my_bookings(self, user_id: int) -> list[Booking]:
+        return self._bookings.list_for_user(user_id)

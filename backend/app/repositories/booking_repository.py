@@ -1,6 +1,7 @@
 from decimal import Decimal
 
-from sqlalchemy.orm import Session
+from sqlalchemy import select
+from sqlalchemy.orm import Session, joinedload
 
 from app.models.booking import Booking
 
@@ -27,3 +28,12 @@ class BookingRepository:
         self._session.add(booking)
         self._session.flush()
         return booking
+    
+    def list_for_user(self, user_id: int) -> list[Booking]:
+        statement = (
+            select(Booking)
+            .where(Booking.user_id == user_id)
+            .options(joinedload(Booking.event))
+            .order_by(Booking.booking_datetime.desc(), Booking.id.desc())
+        )
+        return list(self._session.scalars(statement))
