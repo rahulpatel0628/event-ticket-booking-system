@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import EventCard from './EventCard'
 
 const EVENT = {
@@ -12,9 +13,17 @@ const EVENT = {
   available_seats: 12,
 }
 
+function renderCard(event = EVENT) {
+  return render(
+    <MemoryRouter>
+      <EventCard event={event} />
+    </MemoryRouter>,
+  )
+}
+
 describe('EventCard', () => {
   it('shows the name, venue and category', () => {
-    render(<EventCard event={EVENT} />)
+    renderCard()
 
     expect(screen.getByRole('heading', { name: 'Rock Night' })).toBeInTheDocument()
     expect(screen.getByText(/City Arena/)).toBeInTheDocument()
@@ -22,27 +31,36 @@ describe('EventCard', () => {
   })
 
   it('shows the formatted price', () => {
-    render(<EventCard event={EVENT} />)
+    renderCard()
 
     expect(screen.getByText(/499\.50/)).toBeInTheDocument()
   })
 
   it('shows how many seats are left', () => {
-    render(<EventCard event={EVENT} />)
+    renderCard()
 
     expect(screen.getByText('12 seats left')).toBeInTheDocument()
   })
 
   it('uses the singular for one seat', () => {
-    render(<EventCard event={{ ...EVENT, available_seats: 1 }} />)
+    renderCard({ ...EVENT, available_seats: 1 })
 
     expect(screen.getByText('1 seat left')).toBeInTheDocument()
   })
 
   it('shows a disabled Sold out button when no seats remain', () => {
-    render(<EventCard event={{ ...EVENT, available_seats: 0 }} />)
+    renderCard({ ...EVENT, available_seats: 0 })
 
     expect(screen.getByRole('button', { name: /sold out/i })).toBeDisabled()
     expect(screen.queryByText(/seats? left/)).not.toBeInTheDocument()
+  })
+
+  it('links the title to the details page', () => {
+    renderCard()
+
+    expect(screen.getByRole('link', { name: 'Rock Night' })).toHaveAttribute(
+      'href',
+      '/events/1',
+    )
   })
 })

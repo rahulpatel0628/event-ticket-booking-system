@@ -71,3 +71,21 @@ describe('App routing', () => {
     expect(screen.getByRole('heading', { name: 'Upcoming events' })).toBeInTheDocument()
   })
 })
+
+  it('shows the event details page at /events/:id', async () => {
+    useAuth.mockReturnValue(loggedIn)
+    api.get.mockResolvedValue({
+      id: 3,
+      event_code: 'X-3',
+      name: 'Detail Show',
+      venue: 'Hall',
+      category: 'concert',
+      event_datetime: new Date(Date.now() + 86400000).toISOString(),
+      ticket_price: '10.00',
+      available_seats: 5,
+    })
+
+    renderAt('/events/3')
+
+    expect(await screen.findByRole('heading', { name: 'Detail Show' })).toBeInTheDocument()
+  })
