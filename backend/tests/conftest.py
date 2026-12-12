@@ -1,4 +1,9 @@
+import uuid
+
 import pytest
+from fastapi.testclient import TestClient
+
+PASSWORD = "StrongPass123"
 
 
 @pytest.fixture(scope="session")
@@ -26,3 +31,45 @@ def db_session(_create_tables):
         session.close()
         transaction.rollback()
         connection.close()
+
+
+@pytest.fixture(scope="session")
+def client() -> TestClient:
+    from app.main import app
+
+    return TestClient(app)
+
+
+@pytest.fixture
+def password() -> str:
+    return PASSWORD
+
+
+@pytest.fixture
+def unique_email() -> str:
+    return f"user-{uuid.uuid4().hex[:8]}@example.com"
+
+
+@pytest.fixture
+def register_user(client, password):
+    def _register(email: str, name: str = "Rahul Patel") -> None:
+        response = client.post(
+            "/api/auth/register",
+            json={"name": name, "email": email, "password": password},
+        )
+        assert response.status_code == 201
+
+    return _register
+
+
+@pytest.fixture
+def auth_headers(client, register_user, password):
+    def _headers(email: str) -> dict:
+        register_user(email)
+        login = client.post(
+            "/api/auth/login", json={"email": email, "password": password}
+        )
+        assert login.status_code == 200
+        return {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+    return _headers

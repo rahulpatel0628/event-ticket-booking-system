@@ -1,21 +1,7 @@
-import uuid
-
-from fastapi.testclient import TestClient
-
-from app.main import app
-
-client = TestClient(app)
-
-
-def unique_email() -> str:
-    return f"user-{uuid.uuid4().hex[:8]}@example.com"
-
-
-def test_register_with_valid_details_creates_user():
-    email = unique_email()
+def test_register_with_valid_details_creates_user(client, unique_email):
     payload = {
         "name": "Rahul Patel",
-        "email": email,
+        "email": unique_email,
         "password": "StrongPass123",
     }
 
@@ -23,17 +9,18 @@ def test_register_with_valid_details_creates_user():
 
     assert response.status_code == 201
     body = response.json()
-    assert body["email"] == email
+    assert body["email"] == unique_email
     assert body["name"] == "Rahul Patel"
     assert body["role"] == "user"
     assert "id" in body
     assert "password" not in body
     assert "password_hash" not in body
 
-def test_register_duplicate_email_returns_409():
+
+def test_register_duplicate_email_returns_409(client, unique_email):
     payload = {
         "name": "Rahul Patel",
-        "email": unique_email(),
+        "email": unique_email,
         "password": "StrongPass123",
     }
 
