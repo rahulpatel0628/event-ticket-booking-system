@@ -6,6 +6,7 @@ from app.core.exceptions import (
     EventNotFoundError,
     InsufficientSeatsError,
     InvalidTicketCountError,
+    BookingAlreadyCancelledError, BookingNotFoundError, CancellationNotAllowedError,NotBookingOwnerError
 )
 from app.models.booking import Booking
 from app.repositories.booking_repository import BookingRepository
@@ -55,3 +56,26 @@ class BookingService:
     
     def list_my_bookings(self, user_id: int) -> list[Booking]:
         return self._bookings.list_for_user(user_id)
+
+    def cancel_booking(
+        self, user_id: int, booking_id: int, now: datetime | None = None
+    ) -> Booking:
+        if now is None:
+            now = datetime.now(timezone.utc)
+
+        booking = self._bookings.get_by_id(booking_id)
+        if booking is None:
+            raise BookingNotFoundError(booking_id)
+        if booking.user_id != user_id:
+            raise NotBookingOwnerError(booking_id)
+        if booking.status == "cancelled":
+            raise BookingAlreadyCancelledError(booking_id)
+        if booking.event.event_datetime <= now:
+            raise CancellationNotAllowedError(booking_id)
+
+        cancelled = self._bookings.mark_cancelled(booking_id)
+        if cancelled is None:
+            raise BookingAlreadyCancelledError(booking_id)
+
+        self._events.add_seats(cancelled.event_id, cancelled.tickets)
+        return cancelled

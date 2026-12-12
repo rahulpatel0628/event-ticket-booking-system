@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session, joinedload
 
 from app.models.booking import Booking
@@ -37,3 +37,21 @@ class BookingRepository:
             .order_by(Booking.booking_datetime.desc(), Booking.id.desc())
         )
         return list(self._session.scalars(statement))
+    
+    def get_by_id(self, booking_id: int) -> Booking | None:
+        statement = (
+            select(Booking)
+            .where(Booking.id == booking_id)
+            .options(joinedload(Booking.event))
+        )
+        return self._session.scalar(statement)
+
+    def mark_cancelled(self, booking_id: int) -> Booking | None:
+        statement = (
+            update(Booking)
+            .where(Booking.id == booking_id, Booking.status == "confirmed")
+            .values(status="cancelled")
+            .returning(Booking)
+            .execution_options(populate_existing=True)
+        )
+        return self._session.scalars(statement).first()

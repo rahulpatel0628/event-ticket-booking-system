@@ -30,3 +30,18 @@ class EventAlreadyStartedError(Exception):
 
 class InsufficientSeatsError(Exception):
     """Raised when an event does not have enough available seats."""
+
+class BookingNotFoundError(Exception):
+    """Raised when a booking id does not exist."""
+
+
+class NotBookingOwnerError(Exception):
+    """Raised when a user tries to act on another user's booking."""
+
+
+class BookingAlreadyCancelledError(Exception):
+    """Raised when cancelling a booking that is already cancelled."""
+
+
+class CancellationNotAllowedError(Exception):
+    """Raised when cancelling a booking after the event has started."""

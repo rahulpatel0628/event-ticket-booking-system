@@ -10,7 +10,8 @@ from app.core.exceptions import (
     PermissionDeniedError,
     EventAlreadyStartedError,
     InsufficientSeatsError,
-    InvalidTicketCountError
+    InvalidTicketCountError,
+    BookingAlreadyCancelledError, BookingNotFoundError, CancellationNotAllowedError, NotBookingOwnerError
 )
 
 
@@ -95,4 +96,41 @@ def register_exception_handlers(app: FastAPI) -> None:
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             content={"detail": "Ticket count must be a whole number of at least 1"},
+        )
+    @app.exception_handler(BookingNotFoundError)
+    async def handle_booking_not_found(
+        request: Request, exc: BookingNotFoundError
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_404_NOT_FOUND,
+            content={"detail": "Booking not found"},
+        )
+
+    @app.exception_handler(NotBookingOwnerError)
+    async def handle_not_booking_owner(
+        request: Request, exc: NotBookingOwnerError
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_403_FORBIDDEN,
+            content={"detail": "You can only cancel your own bookings"},
+        )
+
+    @app.exception_handler(BookingAlreadyCancelledError)
+    async def handle_booking_already_cancelled(
+        request: Request, exc: BookingAlreadyCancelledError
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
+            content={"detail": "Booking already cancelled"},
+        )
+
+    @app.exception_handler(CancellationNotAllowedError)
+    async def handle_cancellation_not_allowed(
+        request: Request, exc: CancellationNotAllowedError
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
+            content={
+                "detail": "Cancellation is not allowed after the event has started"
+            },
         )
