@@ -9,6 +9,7 @@ from app.core.security import decode_access_token
 from app.db.session import SessionLocal
 from app.models.user import User
 from app.repositories.user_repository import UserRepository
+from app.services.auth_service import AuthService
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -44,3 +45,6 @@ def get_current_user(
         raise InvalidTokenError("Token subject no longer exists")
 
     return user
+
+def get_auth_service(db: Session = Depends(get_db)) -> AuthService:
+    return AuthService(UserRepository(db))
