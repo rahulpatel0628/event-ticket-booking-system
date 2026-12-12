@@ -45,3 +45,6 @@ class BookingAlreadyCancelledError(Exception):
 
 class CancellationNotAllowedError(Exception):
     """Raised when cancelling a booking after the event has started."""
+
+class EventHasBookingsError(Exception):
+    """Raised when deleting an event that has bookings."""

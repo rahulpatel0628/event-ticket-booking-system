@@ -8,8 +8,10 @@ from app.services.event_service import EventService
 NOW = datetime(2030, 1, 1, 12, 0, tzinfo=timezone.utc)
 
 
+from app.repositories.booking_repository import BookingRepository
+
 def make_service(db_session) -> EventService:
-    return EventService(EventRepository(db_session))
+    return EventService(EventRepository(db_session), BookingRepository(db_session))
 
 
 def add(service: EventService, code: str, starts_at: datetime):

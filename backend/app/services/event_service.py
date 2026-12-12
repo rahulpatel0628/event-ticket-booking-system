@@ -8,10 +8,18 @@ from app.schemas.event import EventCreate, EventSearchFilters
 from app.core.exceptions import EventCodeAlreadyExistsError, EventNotFoundError
 from app.schemas.event import EventCreate, EventSearchFilters, EventUpdate
 
+from app.core.exceptions import EventHasBookingsError
+from app.repositories.booking_repository import BookingRepository
+
 
 class EventService:
-    def __init__(self, event_repository: EventRepository) -> None:
+    def __init__(
+        self,
+        event_repository: EventRepository,
+        booking_repository: BookingRepository,
+    ) -> None:
         self._events = event_repository
+        self._bookings = booking_repository
 
     def create_event(self, data: EventCreate) -> Event:
         if self._events.get_by_code(data.event_code) is not None:
@@ -61,6 +69,8 @@ class EventService:
         event = self._events.get_by_id(event_id)
         if event is None:
             raise EventNotFoundError(event_id)
+        if self._bookings.count_for_event(event_id) > 0:
+            raise EventHasBookingsError(event_id)
 
         self._events.delete(event)
     

@@ -61,7 +61,7 @@ def require_admin(current_user: User = Depends(get_current_user)) -> User:
     return current_user
 
 def get_event_service(db: Session = Depends(get_db)) -> EventService:
-    return EventService(EventRepository(db))
+    return EventService(EventRepository(db), BookingRepository(db))
 
 def get_booking_service(db: Session = Depends(get_db)) -> BookingService:
     return BookingService(BookingRepository(db), EventRepository(db))

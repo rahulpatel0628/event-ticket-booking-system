@@ -11,7 +11,8 @@ from app.core.exceptions import (
     EventAlreadyStartedError,
     InsufficientSeatsError,
     InvalidTicketCountError,
-    BookingAlreadyCancelledError, BookingNotFoundError, CancellationNotAllowedError, NotBookingOwnerError
+    BookingAlreadyCancelledError, BookingNotFoundError, CancellationNotAllowedError, NotBookingOwnerError,
+    EventHasBookingsError
 )
 
 
@@ -133,4 +134,13 @@ def register_exception_handlers(app: FastAPI) -> None:
             content={
                 "detail": "Cancellation is not allowed after the event has started"
             },
+        )
+
+    @app.exception_handler(EventHasBookingsError)
+    async def handle_event_has_bookings(
+        request: Request, exc: EventHasBookingsError
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
+            content={"detail": "Event has bookings and cannot be deleted"},
         )

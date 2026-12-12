@@ -9,8 +9,10 @@ from app.schemas.event import EventCreate
 from app.services.event_service import EventService
 
 
+from app.repositories.booking_repository import BookingRepository
+
 def make_service(db_session) -> EventService:
-    return EventService(EventRepository(db_session))
+    return EventService(EventRepository(db_session), BookingRepository(db_session))
 
 
 def make_data(**overrides) -> EventCreate:

@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from sqlalchemy import select, update
+from sqlalchemy import select, update, func
 from sqlalchemy.orm import Session, joinedload
 
 from app.models.booking import Booking
@@ -55,3 +55,9 @@ class BookingRepository:
             .execution_options(populate_existing=True)
         )
         return self._session.scalars(statement).first()
+    
+    def count_for_event(self, event_id: int) -> int:
+        statement = select(func.count()).select_from(Booking).where(
+            Booking.event_id == event_id
+        )
+        return self._session.scalar(statement)
