@@ -6,6 +6,8 @@ import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
 import EventDetailPage from './pages/EventDetailPage'
 import MyBookingsPage from './pages/MyBookingsPage'
+import AdminRoute from './components/AdminRoute'
+import AdminPage from './pages/AdminPage'
 
 function App() {
   return (
@@ -36,6 +38,16 @@ function App() {
           element={
             <ProtectedRoute>
               <MyBookingsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute>
+              <AdminRoute>
+                <AdminPage />
+              </AdminRoute>
             </ProtectedRoute>
           }
         />

@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 
 export default function Navbar() {
-  const { isAuthenticated, user, logout } = useAuth()
+  const { isAuthenticated, isAdmin, user, logout } = useAuth()
   const navigate = useNavigate()
 
   function handleLogout() {
@@ -25,6 +25,11 @@ export default function Navbar() {
               <Link to="/bookings" className="hover:underline">
                 My Bookings
               </Link>
+              {isAdmin && (
+                <Link to="/admin" className="hover:underline">
+                  Admin
+                </Link>
+              )}
               <span>{user.name}</span>
               <button
                 type="button"

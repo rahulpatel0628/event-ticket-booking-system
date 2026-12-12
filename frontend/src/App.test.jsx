@@ -100,3 +100,10 @@ describe('App routing', () => {
 
     expect(await screen.findByRole('heading', { name: 'My bookings' })).toBeInTheDocument()
   })
+  it('redirects a non-admin from /admin to the home page', () => {
+    useAuth.mockReturnValue(loggedIn)
+
+    renderAt('/admin')
+
+    expect(screen.getByRole('heading', { name: 'Upcoming events' })).toBeInTheDocument()
+  })
