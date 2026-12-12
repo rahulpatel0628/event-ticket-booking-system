@@ -8,6 +8,9 @@ from app.core.exceptions import (
     InvalidCredentialsError,
     InvalidTokenError,
     PermissionDeniedError,
+    EventAlreadyStartedError,
+    InsufficientSeatsError,
+    InvalidTicketCountError
 )
 
 
@@ -66,4 +69,30 @@ def register_exception_handlers(app: FastAPI) -> None:
         return JSONResponse(
             status_code=status.HTTP_404_NOT_FOUND,
             content={"detail": "Event not found"},
+        )
+    @app.exception_handler(InsufficientSeatsError)
+    async def handle_insufficient_seats(
+        request: Request, exc: InsufficientSeatsError
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
+            content={"detail": "Not enough seats available"},
+        )
+
+    @app.exception_handler(EventAlreadyStartedError)
+    async def handle_event_already_started(
+        request: Request, exc: EventAlreadyStartedError
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_409_CONFLICT,
+            content={"detail": "Event has already started"},
+        )
+
+    @app.exception_handler(InvalidTicketCountError)
+    async def handle_invalid_ticket_count(
+        request: Request, exc: InvalidTicketCountError
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            content={"detail": "Ticket count must be a whole number of at least 1"},
         )

@@ -4,11 +4,15 @@ from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.api.dependencies import (
+    get_booking_service,
     get_current_user,
     get_db,
     get_event_service,
     require_admin,
 )
+from app.schemas.booking import BookingResponse, BookRequest
+from app.services.booking_service import BookingService
+
 from app.models.user import User
 from app.schemas.event import (
     AddSeatsRequest,
@@ -91,3 +95,19 @@ def add_seats(
     event = service.add_seats(event_id, data.seats)
     db.commit()
     return EventResponse.model_validate(event)
+
+@router.post(
+    "/{event_id}/book",
+    response_model=BookingResponse,
+    status_code=status.HTTP_201_CREATED,
+)
+def book_tickets(
+    event_id: int,
+    data: BookRequest,
+    current_user: User = Depends(get_current_user),
+    service: BookingService = Depends(get_booking_service),
+    db: Session = Depends(get_db),
+):
+    booking = service.book_tickets(current_user.id, event_id, data.tickets)
+    db.commit()
+    return BookingResponse.model_validate(booking)

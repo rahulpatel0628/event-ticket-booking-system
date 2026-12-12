@@ -14,6 +14,8 @@ from app.core.exceptions import InvalidTokenError, PermissionDeniedError
 
 from app.repositories.event_repository import EventRepository
 from app.services.event_service import EventService
+from app.repositories.booking_repository import BookingRepository
+from app.services.booking_service import BookingService
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -60,3 +62,6 @@ def require_admin(current_user: User = Depends(get_current_user)) -> User:
 
 def get_event_service(db: Session = Depends(get_db)) -> EventService:
     return EventService(EventRepository(db))
+
+def get_booking_service(db: Session = Depends(get_db)) -> BookingService:
+    return BookingService(BookingRepository(db), EventRepository(db))
