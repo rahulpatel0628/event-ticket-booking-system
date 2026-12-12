@@ -1,7 +1,12 @@
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
-from app.api.dependencies import get_db, get_event_service, require_admin
+from app.api.dependencies import (
+    get_current_user,
+    get_db,
+    get_event_service,
+    require_admin,
+)
 from app.models.user import User
 from app.schemas.event import EventCreate, EventResponse
 from app.services.event_service import EventService
@@ -23,3 +28,12 @@ def create_event(
     event = service.create_event(data)
     db.commit()
     return EventResponse.model_validate(event)
+
+
+@router.get("", response_model=list[EventResponse])
+def list_events(
+    _user: User = Depends(get_current_user),
+    service: EventService = Depends(get_event_service),
+):
+    events = service.list_upcoming_events()
+    return [EventResponse.model_validate(event) for event in events]

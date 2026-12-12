@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from app.core.exceptions import EventCodeAlreadyExistsError
 from app.models.event import Event
 from app.repositories.event_repository import EventRepository
@@ -21,3 +23,8 @@ class EventService:
             ticket_price=data.ticket_price,
             available_seats=data.available_seats,
         )
+
+    def list_upcoming_events(self, now: datetime | None = None) -> list[Event]:
+        if now is None:
+            now = datetime.now(timezone.utc)
+        return self._events.list_upcoming(now)
