@@ -1,0 +1,112 @@
+﻿
+> frontend@0.0.0 test
+> vitest run
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/Users/hp/Desktop/event-ticket-booking/frontend[39m
+
+ [32mΓ£ô[39m src/pages/MyBookingsPage.test.jsx [2m([22m[2m8 tests[22m[2m)[22m[33m 1454[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/EventDetailPage.test.jsx [2m([22m[2m10 tests[22m[2m)[22m[33m 1685[2mms[22m[39m
+   [32mΓ£ô[39m EventDetailPage [2m(10)[22m
+     [33m[2mΓ£ô[22m[39m shows a loading state, then the event details[33m 520[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m books the tickets, shows the server total and refreshes the event[33m 365[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/LoginPage.test.jsx [2m([22m[2m6 tests[22m[2m)[22m[33m 2665[2mms[22m[39m
+   [32mΓ£ô[39m LoginPage [2m(6)[22m
+     [33m[2mΓ£ô[22m[39m shows validation messages and does not call login when empty[33m 791[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m logs in and goes to the home page[33m 540[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m shows the error from the server and stays on the page[33m 511[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m returns to the page the user was redirected from[33m 345[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m disables the button while the request is in flight[33m 406[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/HomePage.test.jsx [2m([22m[2m8 tests[22m[2m)[22m[33m 2428[2mms[22m[39m
+   [32mΓ£ô[39m HomePage [2m(5)[22m
+     [33m[2mΓ£ô[22m[39m shows a loading state while events load[33m 435[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m loads events with the token and lists them[33m 301[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m reloads when Retry is clicked[33m 332[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m searches with the entered filters[33m 416[2mms[22m[39m
+   [33m[2mΓ£ô[22m[39m returns to the full list when filters are cleared[33m 466[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/RegisterPage.test.jsx [2m([22m[2m4 tests[22m[2m)[22m[33m 2922[2mms[22m[39m
+   [32mΓ£ô[39m RegisterPage [2m(4)[22m
+     [33m[2mΓ£ô[22m[39m shows validation messages and calls nothing when the form is invalid[33m 1218[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m registers, logs in and goes to the home page[33m 942[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m shows the server error and does not log in[33m 686[2mms[22m[39m
+ [32mΓ£ô[39m src/components/SearchFilters.test.jsx [2m([22m[2m8 tests[22m[2m)[22m[33m 3216[2mms[22m[39m
+   [32mΓ£ô[39m SearchFilters [2m(8)[22m
+     [33m[2mΓ£ô[22m[39m submits trimmed text filters and omits empty ones[33m 1107[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m converts date bounds to ISO strings with a timezone[33m 375[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m rejects a From date after the To date without searching[33m 689[2mms[22m[39m
+ [32mΓ£ô[39m src/pages/AdminPage.test.jsx [2m([22m[2m7 tests[22m[2m)[22m[33m 4670[2mms[22m[39m
+   [32mΓ£ô[39m AdminPage [2m(7)[22m
+     [33m[2mΓ£ô[22m[39m lists existing events[33m 454[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m validates the create form without calling the API[33m 512[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m creates an event with an ISO date and refreshes the list[33m 1736[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m shows the server error when creating fails[33m 1436[2mms[22m[39m
+node.exe : [90mstderr[2m | src/App.test.jsx[2m > [22m[2mApp routing[2m > [22m[2mshows the events page at / for 
+a logged-in user
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([90mstderr[2m... logged-in user:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+[22m[39mAn update to HomePage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at 
+https://react.dev/link/wrap-tests-with-act
+
+[90mstderr[2m | src/App.test.jsx[2m > [22m[2mApp routing[2m > [22m[2mredirects an unknown path to the home page
+[22m[39mAn update to HomePage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at 
+https://react.dev/link/wrap-tests-with-act
+
+ [32mΓ£ô[39m src/components/ProtectedRoute.test.jsx [2m([22m[2m3 tests[22m[2m)[22m[33m 398[2mms[22m[39m
+[90mstderr[2m | src/App.test.jsx[2m > [22m[2mredirects a non-admin from /admin to the home page
+[22m[39mAn update to HomePage inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at 
+https://react.dev/link/wrap-tests-with-act
+
+ [32mΓ£ô[39m src/App.test.jsx [2m([22m[2m8 tests[22m[2m)[22m[33m 907[2mms[22m[39m
+   [32mΓ£ô[39m App routing [2m(5)[22m
+     [33m[2mΓ£ô[22m[39m shows the application title in the navbar[33m 338[2mms[22m[39m
+ [32mΓ£ô[39m src/components/EventCard.test.jsx [2m([22m[2m6 tests[22m[2m)[22m[33m 692[2mms[22m[39m
+   [32mΓ£ô[39m EventCard [2m(6)[22m
+     [33m[2mΓ£ô[22m[39m shows the name, venue and category[33m 465[2mms[22m[39m
+ [32mΓ£ô[39m src/context/AuthContext.test.jsx [2m([22m[2m6 tests[22m[2m)[22m[33m 942[2mms[22m[39m
+   [32mΓ£ô[39m AuthProvider [2m(6)[22m
+     [33m[2mΓ£ô[22m[39m logs in, loads the user and stores the token[33m 453[2mms[22m[39m
+ [32mΓ£ô[39m src/components/Navbar.test.jsx [2m([22m[2m3 tests[22m[2m)[22m[33m 501[2mms[22m[39m
+   [32mΓ£ô[39m Navbar [2m(3)[22m
+     [33m[2mΓ£ô[22m[39m shows login and register links when logged out[33m 336[2mms[22m[39m
+ [32mΓ£ô[39m src/services/api.test.js [2m([22m[2m10 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m13 passed[39m[22m[90m (13)[39m
+[2m      Tests [22m [1m[32m87 passed[39m[22m[90m (87)[39m
+[2m   Start at [22m 04:22:12
+[2m   Duration [22m 23.45s[2m (environment 60%, tests 16%, setup 15%, import 8%, worker 1%)[22m
+
+[2mEnvironment [22m [33mjsdom was created 13 times[39m[2m ┬╖ 83.11s total, 60% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+
