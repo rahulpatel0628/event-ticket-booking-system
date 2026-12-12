@@ -1,12 +1,73 @@
 import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router-dom'
 import App from './App'
+import { useAuth } from './context/AuthContext'
 
-describe('App', () => {
-  it('renders the application title', () => {
-    render(<App />)
+vi.mock('./context/AuthContext', () => ({ useAuth: vi.fn() }))
 
-    expect(
-      screen.getByRole('heading', { name: /event ticket booking/i }),
-    ).toBeInTheDocument()
+const loggedIn = {
+  isAuthenticated: true,
+  loading: false,
+  user: { name: 'Rahul Patel', role: 'user' },
+  login: vi.fn(),
+  logout: vi.fn(),
+}
+const loggedOut = {
+  isAuthenticated: false,
+  loading: false,
+  user: null,
+  login: vi.fn(),
+  logout: vi.fn(),
+}
+
+function renderAt(path) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  )
+}
+
+beforeEach(() => vi.resetAllMocks())
+
+describe('App routing', () => {
+  it('shows the application title in the navbar', () => {
+    useAuth.mockReturnValue(loggedOut)
+
+    renderAt('/login')
+
+    expect(screen.getByRole('link', { name: /event ticket booking/i })).toBeInTheDocument()
+  })
+
+  it('sends a logged-out user from / to the login page', () => {
+    useAuth.mockReturnValue(loggedOut)
+
+    renderAt('/')
+
+    expect(screen.getByRole('heading', { name: 'Log in' })).toBeInTheDocument()
+  })
+
+  it('shows the events page at / for a logged-in user', () => {
+    useAuth.mockReturnValue(loggedIn)
+
+    renderAt('/')
+
+    expect(screen.getByRole('heading', { name: 'Upcoming events' })).toBeInTheDocument()
+  })
+
+  it('shows the register page at /register', () => {
+    useAuth.mockReturnValue(loggedOut)
+
+    renderAt('/register')
+
+    expect(screen.getByRole('heading', { name: 'Create account' })).toBeInTheDocument()
+  })
+
+  it('redirects an unknown path to the home page', () => {
+    useAuth.mockReturnValue(loggedIn)
+
+    renderAt('/no-such-page')
+
+    expect(screen.getByRole('heading', { name: 'Upcoming events' })).toBeInTheDocument()
   })
 })

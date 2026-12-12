@@ -8,16 +8,23 @@ vi.mock('../context/AuthContext', () => ({ useAuth: vi.fn() }))
 
 const login = vi.fn()
 
-function renderLogin() {
+function renderPage(entry = '/login') {
   return render(
-    <MemoryRouter initialEntries={['/login']}>
+    <MemoryRouter initialEntries={[entry]}>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<p>Register page</p>} />
-        <Route path="/" element={<p>Home page</p>} />
+        <Route path="/register" element={<p>register page</p>} />
+        <Route path="/bookings" element={<p>bookings page</p>} />
+        <Route path="/" element={<p>home page</p>} />
       </Routes>
     </MemoryRouter>,
   )
+}
+
+async function fillAndSubmit(u, email = 'a@b.com', password = 'pw') {
+  await u.type(screen.getByLabelText(/email/i), email)
+  await u.type(screen.getByLabelText(/password/i), password)
+  await u.click(screen.getByRole('button', { name: /log in/i }))
 }
 
 beforeEach(() => {
@@ -26,71 +33,67 @@ beforeEach(() => {
 })
 
 describe('LoginPage', () => {
-  it('renders the form and a link to register', () => {
-    renderLogin()
-
-    expect(screen.getByRole('heading', { name: /sign in/i })).toBeInTheDocument()
-    expect(screen.getByLabelText(/email/i)).toBeInTheDocument()
-    expect(screen.getByLabelText(/password/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /sign in/i })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /create an account/i })).toHaveAttribute(
-      'href',
-      '/register',
-    )
-  })
-
-  it('shows required messages and does not call login for an empty form', async () => {
+  it('shows validation messages and does not call login when empty', async () => {
     const u = userEvent.setup()
-    renderLogin()
+    renderPage()
 
-    await u.click(screen.getByRole('button', { name: /sign in/i }))
+    await u.click(screen.getByRole('button', { name: /log in/i }))
 
-    expect(screen.getByText('Email is required')).toBeInTheDocument()
-    expect(screen.getByText('Password is required')).toBeInTheDocument()
+    expect(await screen.findByText('Enter a valid email address')).toBeInTheDocument()
+    expect(screen.getByText('Enter your password')).toBeInTheDocument()
     expect(login).not.toHaveBeenCalled()
   })
 
   it('logs in and goes to the home page', async () => {
-    login.mockResolvedValue({ id: 1 })
+    login.mockResolvedValue({})
     const u = userEvent.setup()
-    renderLogin()
+    renderPage()
 
-    await u.type(screen.getByLabelText(/email/i), 'a@b.com')
-    await u.type(screen.getByLabelText(/password/i), 'StrongPass123')
-    await u.click(screen.getByRole('button', { name: /sign in/i }))
+    await fillAndSubmit(u)
 
-    expect(login).toHaveBeenCalledWith('a@b.com', 'StrongPass123')
-    expect(await screen.findByText('Home page')).toBeInTheDocument()
+    expect(await screen.findByText('home page')).toBeInTheDocument()
+    expect(login).toHaveBeenCalledWith('a@b.com', 'pw')
   })
 
-  it('shows the API error and stays on the page when login fails', async () => {
+  it('shows the error from the server and stays on the page', async () => {
     login.mockRejectedValue(new Error('Invalid email or password'))
     const u = userEvent.setup()
-    renderLogin()
+    renderPage()
 
-    await u.type(screen.getByLabelText(/email/i), 'a@b.com')
-    await u.type(screen.getByLabelText(/password/i), 'wrong')
-    await u.click(screen.getByRole('button', { name: /sign in/i }))
+    await fillAndSubmit(u)
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Invalid email or password',
     )
-    expect(screen.queryByText('Home page')).not.toBeInTheDocument()
+    expect(screen.queryByText('home page')).not.toBeInTheDocument()
+  })
+
+  it('returns to the page the user was redirected from', async () => {
+    login.mockResolvedValue({})
+    const u = userEvent.setup()
+    renderPage({ pathname: '/login', state: { from: { pathname: '/bookings' } } })
+
+    await fillAndSubmit(u)
+
+    expect(await screen.findByText('bookings page')).toBeInTheDocument()
   })
 
   it('disables the button while the request is in flight', async () => {
-    let finish
-    login.mockReturnValue(new Promise((resolve) => (finish = resolve)))
+    login.mockReturnValue(new Promise(() => {}))
     const u = userEvent.setup()
-    renderLogin()
+    renderPage()
 
-    await u.type(screen.getByLabelText(/email/i), 'a@b.com')
-    await u.type(screen.getByLabelText(/password/i), 'StrongPass123')
-    await u.click(screen.getByRole('button', { name: /sign in/i }))
+    await fillAndSubmit(u)
 
-    expect(screen.getByRole('button', { name: /signing in/i })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /logging in/i })).toBeDisabled()
+  })
 
-    finish({ id: 1 })
-    expect(await screen.findByText('Home page')).toBeInTheDocument()
+  it('links to the register page', async () => {
+    const u = userEvent.setup()
+    renderPage()
+
+    await u.click(screen.getByRole('link', { name: /create an account/i }))
+
+    expect(screen.getByText('register page')).toBeInTheDocument()
   })
 })
