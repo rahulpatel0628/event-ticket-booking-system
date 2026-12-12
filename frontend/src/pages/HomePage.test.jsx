@@ -84,3 +84,48 @@ describe('HomePage', () => {
     expect(api.get).toHaveBeenCalledTimes(2)
   })
 })
+it('searches with the entered filters', async () => {
+  api.get.mockResolvedValue(EVENTS)
+  const u = userEvent.setup()
+  render(<HomePage />)
+  await screen.findByRole('heading', { name: 'Rock Night' })
+  api.get.mockResolvedValue([EVENTS[0]])
+
+  await u.type(screen.getByLabelText('Name'), 'rock')
+  await u.click(screen.getByRole('button', { name: 'Search' }))
+
+  expect(await screen.findByRole('heading', { name: 'Rock Night' })).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Jazz Evening' })).not.toBeInTheDocument()
+  expect(api.get).toHaveBeenLastCalledWith('/api/events/search', {
+    token: 'tok',
+    params: { name: 'rock' },
+  })
+})
+
+it('shows a no-match message when a search returns nothing', async () => {
+  api.get.mockResolvedValue(EVENTS)
+  const u = userEvent.setup()
+  render(<HomePage />)
+  await screen.findByRole('heading', { name: 'Rock Night' })
+  api.get.mockResolvedValue([])
+
+  await u.type(screen.getByLabelText('Name'), 'zzz')
+  await u.click(screen.getByRole('button', { name: 'Search' }))
+
+  expect(await screen.findByText('No events match your filters')).toBeInTheDocument()
+})
+
+it('returns to the full list when filters are cleared', async () => {
+  api.get.mockResolvedValue(EVENTS)
+  const u = userEvent.setup()
+  render(<HomePage />)
+  await screen.findByRole('heading', { name: 'Rock Night' })
+  await u.type(screen.getByLabelText('Name'), 'rock')
+  await u.click(screen.getByRole('button', { name: 'Search' }))
+  await screen.findByRole('heading', { name: 'Rock Night' })
+
+  await u.click(screen.getByRole('button', { name: 'Clear' }))
+
+  expect(await screen.findByRole('heading', { name: 'Jazz Evening' })).toBeInTheDocument()
+  expect(api.get).toHaveBeenLastCalledWith('/api/events', { token: 'tok' })
+})
