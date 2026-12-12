@@ -12,3 +12,7 @@ class InvalidCredentialsError(Exception):
 
 class PermissionDeniedError(Exception):
     """Raised when an authenticated user is not allowed to do something."""
+
+
+class EventCodeAlreadyExistsError(Exception):
+    """Raised when creating or updating an event with a code already in use."""
