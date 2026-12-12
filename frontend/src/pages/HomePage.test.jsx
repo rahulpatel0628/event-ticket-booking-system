@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { api } from '../services/api'
 import { useAuth } from '../context/AuthContext'
 import HomePage from './HomePage'
+import { MemoryRouter } from 'react-router-dom'
 
 vi.mock('../services/api', () => ({ api: { get: vi.fn() } }))
 vi.mock('../context/AuthContext', () => ({ useAuth: vi.fn() }))
@@ -30,6 +31,14 @@ const EVENTS = [
   },
 ]
 
+function renderPage() {
+  return render(
+    <MemoryRouter>
+      <HomePage />
+    </MemoryRouter>,
+  )
+}
+
 beforeEach(() => {
     vi.resetAllMocks()
     useAuth.mockReturnValue({ token: 'tok' })
@@ -39,7 +48,7 @@ describe('HomePage', () => {
   it('shows a loading state while events load', () => {
     api.get.mockReturnValue(new Promise(() => {}))
 
-    render(<HomePage />)
+    renderPage()
 
     expect(screen.getByRole('status')).toBeInTheDocument()
   })
@@ -47,7 +56,7 @@ describe('HomePage', () => {
   it('loads events with the token and lists them', async () => {
     api.get.mockResolvedValue(EVENTS)
 
-    render(<HomePage />)
+    renderPage()
 
     expect(await screen.findByRole('heading', { name: 'Rock Night' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Jazz Evening' })).toBeInTheDocument()
@@ -58,7 +67,7 @@ describe('HomePage', () => {
   it('shows an empty state when there are no events', async () => {
     api.get.mockResolvedValue([])
 
-    render(<HomePage />)
+    renderPage()
 
     expect(await screen.findByText('No upcoming events')).toBeInTheDocument()
   })
@@ -66,7 +75,7 @@ describe('HomePage', () => {
   it('shows the error message when loading fails', async () => {
     api.get.mockRejectedValue(new Error('Cannot reach the server. Please try again.'))
 
-    render(<HomePage />)
+    renderPage()
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Cannot reach the server')
     expect(screen.getByRole('button', { name: /retry/i })).toBeInTheDocument()
@@ -75,7 +84,7 @@ describe('HomePage', () => {
   it('reloads when Retry is clicked', async () => {
     api.get.mockRejectedValueOnce(new Error('Boom')).mockResolvedValueOnce(EVENTS)
     const u = userEvent.setup()
-    render(<HomePage />)
+    renderPage()
     await screen.findByRole('alert')
 
     await u.click(screen.getByRole('button', { name: /retry/i }))
@@ -87,7 +96,7 @@ describe('HomePage', () => {
 it('searches with the entered filters', async () => {
   api.get.mockResolvedValue(EVENTS)
   const u = userEvent.setup()
-  render(<HomePage />)
+  renderPage()
   await screen.findByRole('heading', { name: 'Rock Night' })
   api.get.mockResolvedValue([EVENTS[0]])
 
@@ -105,7 +114,7 @@ it('searches with the entered filters', async () => {
 it('shows a no-match message when a search returns nothing', async () => {
   api.get.mockResolvedValue(EVENTS)
   const u = userEvent.setup()
-  render(<HomePage />)
+  renderPage()
   await screen.findByRole('heading', { name: 'Rock Night' })
   api.get.mockResolvedValue([])
 
@@ -118,7 +127,7 @@ it('shows a no-match message when a search returns nothing', async () => {
 it('returns to the full list when filters are cleared', async () => {
   api.get.mockResolvedValue(EVENTS)
   const u = userEvent.setup()
-  render(<HomePage />)
+  renderPage()
   await screen.findByRole('heading', { name: 'Rock Night' })
   await u.type(screen.getByLabelText('Name'), 'rock')
   await u.click(screen.getByRole('button', { name: 'Search' }))

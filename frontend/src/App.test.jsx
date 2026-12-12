@@ -1,8 +1,10 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import App from './App'
+import { api } from './services/api'
 import { useAuth } from './context/AuthContext'
 
+vi.mock('./services/api', () => ({ api: { get: vi.fn() } }))
 vi.mock('./context/AuthContext', () => ({ useAuth: vi.fn() }))
 
 const loggedIn = {
@@ -27,8 +29,10 @@ function renderAt(path) {
     </MemoryRouter>,
   )
 }
-
-beforeEach(() => vi.resetAllMocks())
+beforeEach(() => {
+  vi.resetAllMocks()
+  api.get.mockResolvedValue([])
+})
 
 describe('App routing', () => {
   it('shows the application title in the navbar', () => {
