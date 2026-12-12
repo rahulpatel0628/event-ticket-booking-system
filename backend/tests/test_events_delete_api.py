@@ -78,3 +78,21 @@ def test_delete_with_non_integer_id_returns_422(client, admin_headers):
     response = client.delete("/api/events/abc", headers=admin_headers)
 
     assert response.status_code == 422
+
+def test_delete_event_with_bookings_returns_409(
+    client, admin_headers, unique_email, auth_headers, unique_code
+):
+    event_id = create_event(client, admin_headers, unique_code)
+    booked = client.post(
+        f"/api/events/{event_id}/book",
+        json={"tickets": 1},
+        headers=auth_headers(unique_email),
+    )
+    assert booked.status_code == 201
+
+    response = client.delete(f"/api/events/{event_id}", headers=admin_headers)
+
+    assert response.status_code == 409
+    assert response.json() == {"detail": "Event has bookings and cannot be deleted"}
+    listing = client.get("/api/events", headers=admin_headers).json()
+    assert unique_code in {e["event_code"] for e in listing}
