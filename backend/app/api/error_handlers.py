@@ -5,6 +5,7 @@ from app.core.exceptions import (
     EmailAlreadyRegisteredError,
     InvalidCredentialsError,
     InvalidTokenError,
+    PermissionDeniedError,
 )
 
 
@@ -36,4 +37,13 @@ def register_exception_handlers(app: FastAPI) -> None:
             status_code=status.HTTP_401_UNAUTHORIZED,
             content={"detail": "Invalid or expired token"},
             headers={"WWW-Authenticate": "Bearer"},
+        )
+
+    @app.exception_handler(PermissionDeniedError)
+    async def handle_permission_denied(
+        request: Request, exc: PermissionDeniedError
+    ) -> JSONResponse:
+        return JSONResponse(
+            status_code=status.HTTP_403_FORBIDDEN,
+            content={"detail": "Admin privileges required"},
         )

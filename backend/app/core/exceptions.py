@@ -8,3 +8,7 @@ class InvalidTokenError(Exception):
 
 class InvalidCredentialsError(Exception):
     """Raised when an email/password pair does not match a user."""
+
+
+class PermissionDeniedError(Exception):
+    """Raised when an authenticated user is not allowed to do something."""
