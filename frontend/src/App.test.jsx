@@ -93,3 +93,10 @@ describe('App routing', () => {
 
     expect(await screen.findByRole('heading', { name: 'Detail Show' })).toBeInTheDocument()
   })
+  it('shows the My bookings page at /bookings', async () => {
+    useAuth.mockReturnValue(loggedIn)
+
+    renderAt('/bookings')
+
+    expect(await screen.findByRole('heading', { name: 'My bookings' })).toBeInTheDocument()
+  })
