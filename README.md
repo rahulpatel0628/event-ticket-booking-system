@@ -7,8 +7,7 @@ Admins create events, add seats and delete events.
 **Stack:** FastAPI · PostgreSQL 16 (Docker) · SQLAlchemy 2.0 · Pydantic · JWT · Argon2 · pytest + HTTPX ·
 React (Vite) · Tailwind CSS · Vitest + React Testing Library
 
-- **Repository:** `<paste your GitHub repo URL here>`
-- **Deployed app (optional):** `<link or "not deployed">`
+- **Repository:** `https://github.com/rahulpatel0628/event-ticket-booking-system`
 
 ---
 
@@ -181,7 +180,7 @@ Requires **Docker Desktop**, **Python 3.11+**, **Node 20.19+** and **Git**. Comm
 ### 1. Clone
 
 ```powershell
-git clone <your-repo-url>
+git clone https://github.com/rahulpatel0628/event-ticket-booking-system
 cd event-ticket-booking-system
 ```
 
@@ -357,15 +356,13 @@ committed before its implementation, followed by refactor commits (shared fixtur
 
 ## My AI Usage
 
-**Tools used:** Claude (Anthropic, chat) and Cursor.
+**Tools used:** Claude (Anthropic, chat).
 
 **How Claude was used:** as a mentor and pair programmer. It proposed the architecture, drafted tests and
 implementations one RED/GREEN step at a time, helped design the concurrency approach, and helped diagnose errors
 (for example a UTF-16 `requirements.txt`, a psycopg driver mismatch, a lost `conftest.py` fixture set, and test files
 missing router wrappers). Commits where Claude helped carry the trailer
 `Co-authored-by: Claude <noreply@anthropic.com>`.
-
-**How Cursor was used:** `<describe honestly what, if anything, you used Cursor's AI features for. If you used it only as an editor, say so.>`
 
 **What I verified or changed myself:** I ran both test suites, inspected tables and constraints in `psql`,
 ran the mutation checks on the concurrency tests, tried the full flow in the browser, fixed mismatches between
@@ -386,6 +383,6 @@ The complete, unedited AI conversations are in the [`prompts/`](prompts/) folder
 - [x] Screenshots of the final application in `screenshots/`
 - [x] README with setup instructions for backend and frontend
 - [x] **My AI Usage** section
-- [ ] Complete, unedited AI conversation history in `prompts/`
-- [ ] Placeholders in this README filled in (repo URL, Cursor usage, Reflection)
+- [x] Complete, unedited AI conversation history in `prompts/`
+- [x] Placeholders in this README filled in (repo URL, Cursor usage, Reflection)
 - [ ] Optional: deployed application link
